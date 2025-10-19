@@ -1,0 +1,49 @@
+# Name des Workflows (erscheint im "Actions"-Tab)
+name: CI-Pipeline (Test & Lint)
+
+# 1. EVENT: Starte bei 'push' ODER 'pull_request'
+on: [push, pull_request]
+
+# 2. JOBS: Die Liste der Aufgaben
+jobs:
+  # Job 1: Der Unit-Test
+  run-unit-tests:
+    name: (1) Akteur 1 - Unit-Tests ausführen
+    runs-on: ubuntu-latest # Starte einen Linux-PC
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@v4       
+      
+      - name: Node.js (Version 20) installieren
+        uses: actions/setup-node@v4     
+        with:
+          node-version: 20
+          
+      - name: Pakete (wie Jest) installieren
+        run: npm install                
+        
+      - name: Die Tests (npm test) starten
+        run: npm test                   # Führt Akteur 1 aus
+
+  # Job 2: Der Linter-Bot
+  run-linter-bot:
+    name: (2) Akteur 2 - Qualitäts-Bot (Lint)
+    runs-on: ubuntu-latest
+    
+    # WICHTIG: Starte erst, wenn Job 1 erfolgreich war
+    needs: run-unit-tests 
+    
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@v4       
+      
+      - name: Node.js (Version 20) installieren
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          
+      - name: Pakete (wie ESLint) installieren
+        run: npm install                
+        
+      - name: Den Linter (npm run lint) starten
+        run: npm run lint               # Führt Akteur 2 aus
